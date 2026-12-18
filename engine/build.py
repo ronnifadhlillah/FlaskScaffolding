@@ -1,7 +1,8 @@
 from flask import Flask,session,g,render_template
 from engine.database import defineDriver
 from engine.hooker import jGlobal,templateFilter
-from engine.session import cacheMid
+from flask_wtf.csrf import CSRFProtect,CSRFError
+# from engine.session import cacheMid
 from flask_caching import Cache
 import routes
 import configparser
@@ -10,6 +11,8 @@ import os
 
 cfg=configparser.ConfigParser()
 cfg.read("config/app.py")
+csrf=CSRFProtect()
+
 
 def init(test_config=None):
   return Flask(cfg['Application']['AppName'],
@@ -35,11 +38,12 @@ def build():
     })
 
     cache.init_app(a)
-    cacheMid(a,cache)
+    # cacheMid(a,cache)
 
   defineDriver()
   jp(a)
   handling_error(a)
+  csrf.init_app(a)
   # enablingCron
   # cron()
 

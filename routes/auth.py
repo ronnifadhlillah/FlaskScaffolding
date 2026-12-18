@@ -60,7 +60,10 @@ def login():
             #     session[rolesData.rolesId]=rolesData.rolesId
 
             sessionLocal.close()
-            return redirect(url_for('route.index'))
+            next_url=session.pop('next_url', None)
+            response=make_response(redirect(next_url or url_for('route.index')))
+            return response
+
         error='Check username and password'
 
         flash(error) # or return redirect page
