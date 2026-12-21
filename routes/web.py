@@ -1,4 +1,4 @@
-from flask import Flask,g,Blueprint,render_template,session,request,jsonify
+from flask import Flask,g,Blueprint,render_template,session,request,jsonify,url_for
 from engine.model import copyPat
 from engine.session import loginRequired,roles
 from engine.database import sessionLocal
@@ -8,7 +8,8 @@ from sqlalchemy import desc,asc,text
 from datetime import datetime,timezone
 import os
 import uuid
-
+import html
+import datetime
 from werkzeug.exceptions import RequestEntityTooLarge
 from werkzeug.utils import secure_filename
 
@@ -98,3 +99,63 @@ def upload():
       }), 200
 
     return render_template('upload.jinja')
+
+publicFolder=os.path.join(os.getcwd(),html.escape("public\\assets\\"))
+
+def createFolderConf(folderName):
+    if not os.path.exists(publicFolder+str(folderName)):
+        os.mkdir(publicFolder+str(folderName))
+        return folderName
+    return str(folderName)
+
+
+@bp.route("/save-content", methods=["POST"])
+def save_content():
+  content = request.form.get("content", "")
+  jobAttachment=request.files.getlist("files")
+  if jobAttachment==None or jobAttachment=="":
+    sfn=""
+  else:
+    saved_file=[]
+    for j in jobAttachment:
+
+      fn=j.filename
+      sfn=secure_filename(fn)
+      folderConf=createFolderConf("sidfsdjfsdklfksdk")
+      split=os.path.splitext(j.filename)
+      j.save(os.path.join(publicFolder+folderConf,sfn))
+  return jsonify({
+    "status": "ok",
+    "message": "Job berhasil dibuat",
+    "redirect_url": url_for('route.insertSample')  # atau "/production/maintenance/job"
+  }), 200   
+  # Proses atau simpan HTML `content` ke database di sini
+  # return f"Konten tersimpan:<br>{content}"
+
+ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "gif", "webp"}
+@bp.route("/upload_image", methods=["POST"])
+def upload_image():
+    if "file" not in request.files:
+        return jsonify({"error": "Tidak ada field 'file' dalam request."}), 400
+    file = request.files["file"]
+    if not file or not file.filename:
+        return jsonify({"error": "Nama file kosong atau tidak ada file."}), 400
+    safe_name = secure_filename(file.filename)
+    ext = safe_name.rsplit(".", 1)[1].lower() if "." in safe_name else ""
+    if ext not in ALLOWED_EXTENSIONS and file.mimetype:
+        mime_map = {
+            "image/png": "png",
+            "image/jpeg": "jpg",
+            "image/gif": "gif",
+            "image/webp": "webp",
+        }
+        ext = mime_map.get(file.mimetype.lower(), "")
+    if ext not in ALLOWED_EXTENSIONS:
+        return jsonify({"error": "Format gambar tidak didukung (gunakan PNG, JPG, GIF, atau WebP)."}), 415
+    upload_folder = os.path.join(os.getcwd(), "public", "uploads")
+    os.makedirs(upload_folder, exist_ok=True)
+    unique_filename = f"{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}_{uuid.uuid4().hex[:8]}.{ext}"
+    save_path = os.path.join(upload_folder, unique_filename)
+    file.save(save_path)
+    file_url = url_for("static", filename=f"uploads/{unique_filename}")
+    return jsonify({"location": file_url}), 200
