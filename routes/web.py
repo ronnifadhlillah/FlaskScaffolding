@@ -129,8 +129,6 @@ def save_content():
     "message": "Job berhasil dibuat",
     "redirect_url": url_for('route.insertSample')  # atau "/production/maintenance/job"
   }), 200   
-  # Proses atau simpan HTML `content` ke database di sini
-  # return f"Konten tersimpan:<br>{content}"
 
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "gif", "webp"}
 @bp.route("/upload_image", methods=["POST"])

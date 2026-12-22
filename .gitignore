@@ -11,3 +11,5 @@ engine/configParse.bak
 *.bak
 *.sql
 FlaskScaffolding.code-workspace
+*.png
+*.pdf

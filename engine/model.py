@@ -1,7 +1,8 @@
 from sqlalchemy.engine import Row
-from flask import request,Flask
+from flask import request,Flask,current_app
 from datetime import datetime,date,timedelta
 from werkzeug.utils import secure_filename
+from urllib.parse import urlparse
 import json
 import bcrypt
 import time
@@ -13,6 +14,7 @@ import numpy as np
 import uuid
 import configparser
 import os
+
 
 cfg=configparser.ConfigParser()
 cfg.read("config/app.py")
@@ -160,3 +162,26 @@ def uploadFiles(files):
   getFolder=createFolderConf(randNumb+randStr+fn)
   return files.save(os.path.join(getFolder,sfn))
   
+
+# IF YOU USE A XHTML2PDF PACKAGE AND TINYMCE PACKAGE ON YOUR FORM CODE, CALL THIS FUNCTION
+# THIS FUNCTION WORKING IF ON YOUR TINYMCE TEXTAREA CONTAIN IMAGE, TABLE, LI, ETC.
+def fetch_pdf_resources(uri, rel):
+  parsed_path = urlparse(uri).path or uri
+  clean_path = parsed_path.lstrip("/")
+
+  if clean_path.startswith("public/"):
+    public_root = os.path.abspath(os.path.join(current_app.root_path, "..", "public"))
+    rel_file = clean_path[len("public/"):]
+    full_path = os.path.join(public_root, rel_file)
+    if os.path.isfile(full_path):
+      return full_path
+
+  static_url = current_app.static_url_path.lstrip("/") + "/"
+  if clean_path.startswith(static_url) and current_app.static_folder:
+    rel_file = clean_path[len(static_url):]
+    full_path = os.path.join(current_app.static_folder, rel_file)
+    if os.path.isfile(full_path):
+      return full_path
+
+  return uri
+
