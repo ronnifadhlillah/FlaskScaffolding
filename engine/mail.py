@@ -57,5 +57,10 @@ def mailConfig(subject,body,recipient,bcc=None,cc=None,attach=None):
     srv.login(smtpUsername,smtpPassword)
     srv.sendmail(sendMail,toList+ccList+bccList,msg.as_string())
 
-
-    
+# SAMPLECALL
+mailConfig(
+    subject="Monthly recap",
+    body="<p>Dear team, This is the report</p>",
+    recipient=["sans@example.com", "joe@example.com", "gendhis@example.com"],
+    attach=["files/record.xlsx", "files/graph.png"],
+)
