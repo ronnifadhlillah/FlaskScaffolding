@@ -10,30 +10,6 @@ import os
 cfg=configparser.ConfigParser()
 cfg.read("config/app.py")
 
-def mailConfig(subject,body,recipient,bcc=None,attach=None):
-  sendMail=cfg["Mail"]["Username"]
-  reciMail=recipient
-  smtpServer=cfg["Mail"]["Smtp"]
-  smtpPort=cfg["Mail"]["Port"]
-  smtpUsername=cfg["Mail"]["Username"]
-  smtpPassword=cfg["Mail"]["Password"]
-  msg=MIMEMultipart()
-  msg["from"]=formataddr((cfg["Mail"]["masking"],sendMail))
-  msg["to"]=formataddr((cfg["Mail"]["masking"],sendMail))
-  if bcc is not None:
-    msg["bcc"]=formataddr((cfg["Mail"]["masking"],sendMail))
-
-  if attach is not None:
-    attachment(attach)
-    msg.attach(part)
-
-  msg["subject"]=subject
-  msg.attach(MIMEText(body,"html"))
-
-  with smtplib.SMTP_SSL(smtpServer,smtpPort) as srv:
-    srv.login(smtpUsername,smtpPassword)
-    srv.sendmail(sendMail,reciMail,msg.as_string())
-
 def attachment(fp):
   if fp and os.path.exists(fp):
     fn=os.path.basename(fp)
@@ -45,6 +21,41 @@ def attachment(fp):
   encoders.encode_base64(part)
 
   part.add_header("content-disposition",f"attachment;filename={fn}")
+  return part
 
+def mailConfig(subject,body,recipient,bcc=None,cc=None,attach=None):
+  sendMail=cfg["Mail"]["Username"]
+  smtpServer=cfg["Mail"]["Smtp"]
+  smtpPort=int(cfg["Mail"]["Port"])
+  smtpUsername=cfg["Mail"]["Username"]
+  smtpPassword=cfg["Mail"]["Password"]
   
+  msg=MIMEMultipart()
+  msg["from"]=formataddr((cfg["Mail"]["masking"],sendMail))
+
+  toList=[] if not recipient else ([recipient] if isinstance(recipient, str) else list(recipient))
+  bccList=[] if not bcc else ([bcc] if isinstance(bcc, str) else list(bcc))
+  ccList=[] if not cc else ([cc] if isinstance(cc, str) else list(cc))
+  attachList=[] if not bcc else ([attach] if isinstance(attach, str) else list(attach))
+
+  msg["To"]=", ".join(toList)
+  if ccList:
+    msg["Cc"]=", ".join(ccList)
+    
+  msg["subject"]=subject
+  msg.attach(MIMEText(body,"html"))
+
+  for fp in attachList:
+    part = attachment(fp)
+    if part is not None:
+      msg.attach(part)
+
+  if "Bcc" in msg:
+    del msg["Bcc"]
+
+  with smtplib.SMTP_SSL(smtpServer,int(smtpPort)) as srv:
+    srv.login(smtpUsername,smtpPassword)
+    srv.sendmail(sendMail,toList+ccList+bccList,msg.as_string())
+
+
     

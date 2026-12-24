@@ -15,7 +15,6 @@ import uuid
 import configparser
 import os
 
-
 cfg=configparser.ConfigParser()
 cfg.read("config/app.py")
 a=Flask(__name__)
@@ -163,7 +162,7 @@ def uploadFiles(files):
   return files.save(os.path.join(getFolder,sfn))
   
 
-# IF YOU USE A XHTML2PDF PACKAGE AND TINYMCE PACKAGE ON YOUR FORM CODE, CALL THIS FUNCTION
+# IF YOU USE A XHTML2PDF AND TINYMCE PACKAGE ON YOUR FORM CODE, CALL THIS FUNCTION
 # THIS FUNCTION WORKING IF ON YOUR TINYMCE TEXTAREA CONTAIN IMAGE, TABLE, LI, ETC.
 def fetch_pdf_resources(uri, rel):
   parsed_path = urlparse(uri).path or uri
