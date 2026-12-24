@@ -1,4 +1,4 @@
-from flask import Flask,session,g,render_template
+from flask import Flask,session,g,render_template,jsonify
 from engine.database import defineDriver
 from engine.hooker import jGlobal,templateFilter
 from flask_wtf.csrf import CSRFProtect,CSRFError
@@ -24,6 +24,9 @@ def init(test_config=None):
 
 def build():
   a=init()
+  # Defining content folder and length
+  a.config["UPLOAD_FOLDER"] = os.path.join(a.root_path, "uploads")
+  a.config["MAX_CONTENT_LENGTH"] = 200 * 1024 * 1024
 
   cacheSwitcher=cfg['Cache']['Enabled']
   if cacheSwitcher=="Enabled":
@@ -96,6 +99,10 @@ def handling_error(a):
   a.register_error_handler(401, need_login)
   a.register_error_handler(403, permission)
   a.register_error_handler(404, page_not_found)
+  a.register_error_handler(413, handle_large_file)
+  
+def handle_large_file(ererrCoderor):
+  return jsonify({"error": "Ukuran total file melebihi batas maksimal server."}), 413
 
 def need_login(errCode):
   return render_template('errorPage/404.jinja'), 401

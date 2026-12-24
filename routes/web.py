@@ -21,19 +21,8 @@ from werkzeug.utils import secure_filename
 app = Flask(__name__)
 bp=Blueprint('route',__name__)
 
-app.config["UPLOAD_FOLDER"] = os.path.join(app.root_path, "uploads")
-app.config["MAX_CONTENT_LENGTH"] = 200 * 1024 * 1024
-
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "gif", "pdf", "txt", "csv", "zip"}
 os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
-
-def allowed_file(filename: str) -> bool:
-    return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
-
-
-@app.errorhandler(RequestEntityTooLarge)
-def handle_large_file(error):
-    return jsonify({"error": "Ukuran total file melebihi batas maksimal server."}), 413
 
 @bp.route('/')
 @loginRequired

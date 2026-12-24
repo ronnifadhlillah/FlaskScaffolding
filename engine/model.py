@@ -160,7 +160,11 @@ def uploadFiles(files):
   sfn=secure_filename(fn)
   getFolder=createFolderConf(randNumb+randStr+fn)
   return files.save(os.path.join(getFolder,sfn))
-  
+
+# File type validation
+def allowed_file(filename: str,) -> bool:
+    return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
+
 
 # IF YOU USE A XHTML2PDF AND TINYMCE PACKAGE ON YOUR FORM CODE, CALL THIS FUNCTION
 # THIS FUNCTION WORKING IF ON YOUR TINYMCE TEXTAREA CONTAIN IMAGE, TABLE, LI, ETC.
